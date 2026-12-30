@@ -22,7 +22,19 @@ echo SECRET=1 >"$app/.env"
 echo SECRET= >"$app/.env.example"
 printf '#!/bin/sh\ntouch "%s/hook-ran"\n' "$work" >"$app/.git/hooks/post-checkout"
 chmod +x "$app/.git/hooks/post-checkout"
+echo "PASSWORD=old-secret" >"$app/old.txt"
 commit "$app"
+rm "$app/old.txt"
+mkdir "$app/sub"
+ln -s "$app/a.txt" "$app/absolute-link"
+ln -s "../../../my app 100%/a.txt" "$app/sub/climbing-link"
+ln -s ../a.txt "$app/sub/good-link"
+ln -s .. "$app/sub/up"
+echo gone >"$app/deleted.txt"
+commit "$app"
+rm "$app/deleted.txt"
+echo staged >"$app/staged.txt"
+git -C "$app" add staged.txt
 echo two >>"$app/a.txt"
 echo new >"$app/untracked.txt"
 before=$(snapshot "$app")
@@ -36,16 +48,39 @@ check ".env is left out" test ! -e "$copy/.env"
 check ".env.example is kept" test -e "$copy/.env.example"
 check "untracked files are left out" test ! -e "$copy/untracked.txt"
 check "untracked files are listed" sh -c 'echo "$1" | grep -q untracked.txt' _ "$out"
+check "staged files are in the copy" grep -q staged "$copy/staged.txt"
+check "deleted files stay deleted" test ! -e "$copy/deleted.txt"
+check "old commits are not in the copy" test "$(git -C "$copy" rev-list --all --count)" = 1
+check "links back to the project are removed" sh -c '! [ -L "$1/absolute-link" ] && ! [ -L "$1/sub/climbing-link" ]' _ "$copy"
+check "links inside the project still work" grep -q one "$copy/sub/good-link"
 check "the copy has no remote" test -z "$(git -C "$copy" remote)"
 check "the copy starts clean" test -z "$(git -C "$copy" status --porcelain)"
 check "the project's hooks do not run" test ! -e "$work/hook-ran"
 
-seen=$(MY_API_KEY=hunter2 sh "$LAB_SH" run "$lab" env)
+seen=$(MY_API_KEY=hunter2 sh "$LAB_SH" online "$lab" env)
 check "shell keys are not passed on" sh -c '! echo "$1" | grep -q hunter2' _ "$seen"
 check "the real home folder is not used" sh -c 'echo "$1" | grep -qx "HOME=$2/home"' _ "$seen" "$lab"
-check "commands run inside the copy" test "$(sh "$LAB_SH" run "$lab" pwd -P)" = "$copy"
-code=0; sh "$LAB_SH" run "$lab" sh -c 'exit 7' || code=$?
-check "a failing command keeps its exit code" test "$code" = 7
+check "commands run inside the copy" test "$(sh "$LAB_SH" online "$lab" pwd -P)" = "$copy"
+
+# The internet must be blocked, or the command must not run at all.
+if sh "$LAB_SH" run "$lab" true 2>/dev/null; then
+  refuses "run blocks the internet" sh "$LAB_SH" run "$lab" curl -sS -m 5 https://example.com
+  check "run still allows this computer" sh "$LAB_SH" run "$lab" python3 -c '
+import socket, threading
+s = socket.create_server(("127.0.0.1", 0))
+threading.Thread(target=lambda: s.accept()[0].sendall(b"hi"), daemon=True).start()
+assert socket.create_connection(s.getsockname(), 5).recv(2) == b"hi"'
+  check "run does not act as the root user" test "$(sh "$LAB_SH" run "$lab" id -u)" = "$(id -u)"
+elif [ -n "${REQUIRE_OFFLINE:-}" ]; then
+  bad "this computer should be able to block the internet"
+else
+  echo "skipped - this computer cannot block the internet, so run refuses"
+fi
+check "online passes on the exit code too" sh -c 'c=0; sh "$1" online "$2" sh -c "exit 5" || c=$?; [ $c = 5 ]' _ "$LAB_SH" "$lab"
+check "online hides shell keys too" sh -c '! MY_API_KEY=hunter2 sh "$1" online "$2" env | grep -q hunter2' _ "$LAB_SH" "$lab"
+mkdir "$work/nobin"
+for tool in sh git cat dirname; do ln -s "$(command -v $tool)" "$work/nobin/$tool"; done
+refuses "run refuses when the internet cannot be blocked" env PATH="$work/nobin" sh "$LAB_SH" run "$lab" sh -c 'exit 0'
 
 echo broken >"$copy/a.txt"
 commit "$copy"
@@ -64,8 +99,11 @@ check "the project is still unchanged" test "$before" = "$(snapshot "$app")"
 
 mkdir "$work/plain"
 refuses "a folder without git is refused" sh "$LAB_SH" start "$work/plain"
+check "and the reason is clear" sh -c 'sh "$1" start "$2" 2>&1 | grep -q "does not use git yet"' _ "$LAB_SH" "$work/plain"
+echo garbage >"$work/plain/.git"
+check "other git problems are not called a missing git" sh -c 'sh "$1" start "$2" 2>&1 | grep -q "could not open"' _ "$LAB_SH" "$work/plain"
 git init -q "$work/empty"
-refuses "a project without commits is refused" sh "$LAB_SH" start "$work/empty"
+refuses "a project with no tracked files is refused" sh "$LAB_SH" start "$work/empty"
 git init -q "$work/sub"
 git -C "$work/sub" update-index --add --cacheinfo "160000,$(git -C "$app" rev-parse HEAD),lib"
 git -C "$work/sub" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m x

@@ -1,7 +1,11 @@
 {
   "name": "what-i-built",
+  "displayName": "What I Built",
   "version": "0.1.0",
-  "description": "Understand the project AI made for you, one part at a time.",
-  "author": { "name": "Surya" },
-  "license": "MIT"
+  "description": "Understand the project AI made for you. Guess what happens without one part, see it removed in a safe copy, and learn why it's there.",
+  "author": { "name": "Surya", "url": "https://github.com/iaintsurya" },
+  "homepage": "https://github.com/iaintsurya/what-i-built",
+  "repository": "https://github.com/iaintsurya/what-i-built",
+  "license": "MIT",
+  "keywords": ["learning", "education", "beginners", "code-comprehension", "interview", "vibe-coding"]
 }

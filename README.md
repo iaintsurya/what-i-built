@@ -1,5 +1,8 @@
 # What I Built
 
+[![Tests](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml/badge.svg)](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **AI made your project. Can you explain it?**
 
 Remove one part. See what breaks. Know why it's there.
@@ -45,7 +48,7 @@ Nothing crashed. The project just started giving a wrong answer: it called the c
 
 ## Install
 
-You need git. On Windows, use Git Bash or WSL.
+You need git, and Linux or macOS for the full lesson. See [Limits](#limits) for Windows.
 
 **Claude Code**
 
@@ -57,28 +60,53 @@ claude plugin install what-i-built@what-i-built
 **Other tools**
 
 ```bash
-npx skills add iaintsurya/what-i-built
+npx skills@1.13.1 add iaintsurya/what-i-built
 ```
-
-Then open your project and say:
-
-> Help me understand what I built.
 
 | Tool | Status |
 |---|---|
 | Claude Code | Tested |
 | Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode | Should work, because they document support for the same [skill format](https://agentskills.io/specification). Not tested yet. |
 
+## Use it
+
+Open your project in your AI tool and say what you want in your own words:
+
+- "Help me understand what I built."
+- "AI made this app and I have an interview tomorrow. Teach me the login part."
+- "Next part please." This works once you have a `LEARNED.md`, and starts with a question about the last part.
+
 ## Is it safe?
 
-Parts are only removed from a temporary copy, which is deleted afterwards. Your files and git history aren't touched. The copy leaves out `.env` files, and commands run without the keys and logins from your terminal.
+The skill is a set of instructions and one short script, [`lab.sh`](skills/what-i-built/scripts/lab.sh). It has no server, account or tracking, and it collects nothing. Your AI tool reads your code to teach it, as it does for any other request.
 
-**It is not a sandbox.** If your code contains a live database address or a key, running the copy could still reach the real thing. The skill tells the AI to look for this, ask you before running anything, and explain without running if it isn't sure. An AI can miss things, so read the commands before you say yes.
+| What it runs | What that does |
+|---|---|
+| `lab.sh start` | Copies your current files to a temporary folder, without `.env` files or old commits |
+| `lab.sh run` | Runs a command in the copy with the internet blocked, and without the keys and logins from your terminal |
+| `lab.sh online` | Does the same with internet. It's meant only for installing your project's packages, and the AI should ask you first |
+| `lab.sh stop` | Deletes the copy |
+
+The only file it adds to your project is `LEARNED.md`, if you say yes.
+
+**It isn't a locked box.** Commands in the copy still run as you, so they could read your other files or reach a database running on your own computer. Read the commands before you say yes. [SECURITY.md](SECURITY.md) lists what is and isn't protected.
+
+## If something goes wrong
+
+| Message | What to do |
+|---|---|
+| "this project does not use git yet" | The AI can still teach you by reading the code. To see parts removed, set up git yourself. List files like `.env` in `.gitignore` before your first commit. |
+| "cannot block the internet on this computer" | Nothing was run, and the AI teaches by reading instead. On Linux, installing `bubblewrap` often fixes this. |
+| The untouched copy fails | A package, setting or key may be missing. Pick a smaller part that doesn't need it. |
+| A `what-i-built` folder is left in `/var/tmp` or your temporary folder | A lesson stopped early. Run `sh lab.sh stop <folder>`. |
+
+Still stuck? [Open an issue](https://github.com/iaintsurya/what-i-built/issues).
 
 ## Limits
 
-- Your project needs git and at least one commit. Projects with submodules aren't supported.
-- Packages are installed again in the copy when a lesson needs them.
+- Your project's files need to be tracked by git. Projects with submodules aren't supported.
+- Windows can't block the internet for a lesson yet, so the AI teaches by reading the code there. WSL may work, but it hasn't been tested.
+- Parts that only work with a live service are harder to show, because the copy can't reach it.
 - The AI can still explain something wrongly. The output it shows you is the part to trust.
 - Nobody has yet measured whether removing a part teaches better than just having it explained.
 
@@ -102,11 +130,14 @@ What I Built is for beginners, and removing real parts of your own project is th
 
 ## Contributing
 
-The lesson is in [`SKILL.md`](skills/what-i-built/SKILL.md), and the copy is made by [`lab.sh`](skills/what-i-built/scripts/lab.sh). Run the safety tests with:
+The lesson is in [`SKILL.md`](skills/what-i-built/SKILL.md), and the copy is made by [`lab.sh`](skills/what-i-built/scripts/lab.sh). Test both with:
 
 ```bash
-sh tests/test_lab.sh
+sh tests/test_lab.sh                                                 # the copy is safe
+claude plugin eval . --scaffold --allow-tools Bash Edit Write  # the AI teaches properly
 ```
+
+The second command uses your own Claude plan.
 
 The most useful report is a lesson that confused you: open an issue with what you expected and what the AI said.
 
