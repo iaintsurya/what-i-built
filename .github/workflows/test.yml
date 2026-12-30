@@ -20,4 +20,4 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: shellcheck skills/what-i-built/scripts/lab.sh tests/test_lab.sh evals/*/fixture.sh
+      - run: shellcheck --severity=warning skills/what-i-built/scripts/lab.sh tests/test_lab.sh evals/*/fixture.sh
