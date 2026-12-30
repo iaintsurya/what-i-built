@@ -1,0 +1,35 @@
+name: Something is broken
+description: A lesson failed, or something went wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Leave out passwords, keys and private code. If it touched your real project or leaked a key, [report it privately](https://github.com/iaintsurya/what-i-built/security/advisories/new) instead."
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Open a Python project
+        2. Say "help me understand what I built"
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Error message, if there was one
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: Operating system and AI tool
+      placeholder: Ubuntu 24.04, Claude Code 2.1.358
+    validations:
+      required: true

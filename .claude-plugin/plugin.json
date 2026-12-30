@@ -1,8 +1,8 @@
 {
   "name": "what-i-built",
   "displayName": "What I Built",
-  "version": "0.1.0",
-  "description": "Understand the project AI made for you. Guess what happens without one part, see it removed in a safe copy, and learn why it's there.",
+  "version": "0.2.0",
+  "description": "Understand the project AI made for you. Get a map of every part, remove one in a safe copy to see why it's there, and practise explaining it in an interview.",
   "author": { "name": "Surya", "url": "https://github.com/iaintsurya" },
   "homepage": "https://github.com/iaintsurya/what-i-built",
   "repository": "https://github.com/iaintsurya/what-i-built",

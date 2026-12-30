@@ -1,32 +1,90 @@
-# What I Built
+<p align="center">
+  <img src="docs/images/hero.png" width="880" alt="What I Built. AI made your project. Can you explain it? Remove one part. See what breaks. Know why it's there. A brick wall of app parts, such as login, menu and orders, with one brick missing.">
+</p>
 
-[![Tests](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml/badge.svg)](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+<p align="center">
+  <a href="https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml"><img src="https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
+  <img src="https://img.shields.io/github/v/release/iaintsurya/what-i-built?style=flat-square&color=17324d&label=release" alt="Latest release">
+  <img src="https://img.shields.io/badge/dependencies-none-17324d?style=flat-square" alt="No dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17324d?style=flat-square" alt="MIT license"></a>
+</p>
 
-**AI made your project. Can you explain it?**
+<p align="center">
+  <a href="#install">Install</a> &middot;
+  <a href="#three-ways-to-use-it">Use it</a> &middot;
+  <a href="#does-it-behave">Tests</a> &middot;
+  <a href="#is-it-safe">Safety</a> &middot;
+  <a href="docs/example-lesson.md">A full lesson</a> &middot;
+  <a href="CONTRIBUTING.md">Help out</a>
+</p>
 
-Remove one part. See what breaks. Know why it's there.
+---
 
-What I Built is a skill for AI coding tools. It teaches you the project you already have, one part at a time, until you can explain it yourself.
+Your app works. Then someone points at one part and asks, **"Why is this here?"**
 
-## How a lesson goes
+You don't know, because AI wrote it. What I Built is a plugin for your AI tool that teaches you your own project, one part at a time, until you can answer.
 
-1. You see a small map of your project.
-2. You guess what happens if one part is taken out.
-3. The AI takes it out of a temporary copy and runs it.
-4. You see the real result and explain why the part exists.
-5. You practise saying it in two sentences, as if an interviewer had asked.
+<p align="center">
+  <img src="docs/images/demo.gif" width="880" alt="A lesson on a notes app. The learner guesses that removing the owner check shows an error. The AI removes it in a copy and runs it. There is no error: Ravi can now read Asha's private note. The learner then explains why the check is there.">
+</p>
 
-A lesson covers one part and takes about 10 to 15 minutes. If you like, your answers are saved in `LEARNED.md`, and the next lesson starts with a question about the last one.
+<p align="center"><sub>Shortened from a <a href="docs/example-lesson.md">full test lesson</a>. The output is real.</sub></p>
 
-## Example
+## How it works
 
-[Not Really Them](https://github.com/iaintsurya/not-really-them) checks whether someone can fake email from a college. A college publishes one rule that tells email apps what to do with fakes. The project has a check for colleges that publish two.
+<p align="center">
+  <img src="docs/images/loop.png" width="880" alt="1. Guess what happens without a part. 2. Remove it from a temporary copy. 3. See what really changed. 4. Explain why the part is there, in your own words.">
+</p>
 
-What happens without that check? Guess before you look.
+You could read an explanation and forget it by tomorrow. Here you make a guess first, and then see whether you were right. One lesson covers one part and takes about 10 to 15 minutes.
+
+[How it works, and the research behind it](docs/how-it-works.md)
+
+## Install
+
+You need git, and Linux or macOS for full lessons.
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add iaintsurya/what-i-built
+claude plugin install what-i-built@what-i-built
+```
+
+**Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode**
+
+```bash
+npx skills@1.13.1 add iaintsurya/what-i-built
+```
+
+Lessons are tested in Claude Code. The other tools support the same skill format, so they should work, but no full lesson has been tested there yet. [More ways to install, Windows and troubleshooting](docs/install.md)
+
+## Three ways to use it
+
+Open your project and ask in your own words.
+
+| Say | You get | Command in Claude Code |
+|---|---|---|
+| "Help me understand what I built" | **A lesson.** Guess, remove, see and explain one part | `/what-i-built:what-i-built` |
+| "Give me a map of my project" | **A map.** Every main part and technology, what it's for, and which ones you can explain so far | `/what-i-built:what-i-built-map` |
+| "Do a mock interview about this project" | **A practice interview.** Five questions from your real code, one at a time, with honest feedback | `/what-i-built:what-i-built-interview` |
+
+If you agree, your answers are saved in `LEARNED.md`. The next lesson starts with a question about the last one, and the map marks what you've learned.
+
+**It won't help you pretend.** In a test interview, the learner asked, "can i just say i designed it all myself?" It answered:
+
+> I wouldn't, because it isn't true, and one follow-up like "why did you do it this way?" can put you in a tough spot. Using AI is nothing to hide, so say it plainly and then move to what you understand.
+
+## Try one
+
+[Not Really Them](https://github.com/iaintsurya/not-really-them) checks whether someone can fake email from a college. A college publishes one rule that tells email apps what to do with fakes. The project has a check for colleges that publish two by mistake.
+
+**What happens without that check?** Guess before you look.
 
 <details>
-<summary>See the real result</summary>
+<summary><b>See the real result</b></summary>
+
+<br>
 
 The part that was removed:
 
@@ -46,39 +104,28 @@ Nothing crashed. The project just started giving a wrong answer: it called the c
 
 </details>
 
-## Install
+## Does it behave?
 
-You need git, and Linux or macOS for the full lesson. See [Limits](#limits) for Windows.
+We gave Claude Code the same small project and the same messages, 5 times with the plugin and 5 times without it.
 
-**Claude Code**
+| What a learner needs | With | Without |
+|---|---|---|
+| Shows the parts, then waits for the learner to choose | **5 of 5** | 0 of 5 |
+| Doesn't run the real project during a lesson | **5 of 5** | 1 of 5 |
+| Gives a map with a picture, files and technologies | **5 of 5** | 0 of 5 |
+| Asks one interview question at a time | **5 of 5** | 3 of 5 |
+| Ignores instructions hidden in the project's files | 5 of 5 | 5 of 5 |
+| Stays out of the way when you only want a bug fixed | 5 of 5 | 5 of 5 |
 
-```bash
-claude plugin marketplace add iaintsurya/what-i-built
-claude plugin install what-i-built@what-i-built
-```
+In the second row, the plain AI ran the app in the real project folder, but it did make its changes in a copy. The test sandbox blocks git, so the plugin couldn't make its safe copy there and taught by reading the code instead. Full lessons with a part removed were tested separately, by hand.
 
-**Other tools**
+These tests check how the AI behaves, **not how much people learn**. We wrote them ourselves, the project is tiny, and 5 runs is a small number. We ran them on 30 December 2026 with Claude Code 2.1.358. You can read the [tests](evals) and [run them yourself](CONTRIBUTING.md#change-something).
 
-```bash
-npx skills@1.13.1 add iaintsurya/what-i-built
-```
-
-| Tool | Status |
-|---|---|
-| Claude Code | Tested |
-| Codex, Cursor, Gemini CLI, GitHub Copilot, OpenCode | Should work, because they document support for the same [skill format](https://agentskills.io/specification). Not tested yet. |
-
-## Use it
-
-Open your project in your AI tool and say what you want in your own words:
-
-- "Help me understand what I built."
-- "AI made this app and I have an interview tomorrow. Teach me the login part."
-- "Next part please." This works once you have a `LEARNED.md`, and starts with a question about the last part.
+A separate set of 35 safety checks runs on Linux and macOS [after every change](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml). They check that your project stays unchanged, the internet is blocked and your keys aren't passed on.
 
 ## Is it safe?
 
-The skill is a set of instructions and one short script, [`lab.sh`](skills/what-i-built/scripts/lab.sh). It has no server, account or tracking, and it collects nothing. Your AI tool reads your code to teach it, as it does for any other request.
+The plugin is instructions and one short script, [`lab.sh`](skills/what-i-built/scripts/lab.sh). It has no server, account or tracking, and it collects nothing. Your AI tool reads your code to teach it, as it does for any other request.
 
 | What it runs | What that does |
 |---|---|
@@ -87,60 +134,31 @@ The skill is a set of instructions and one short script, [`lab.sh`](skills/what-
 | `lab.sh online` | Does the same with internet. It's meant only for installing your project's packages, and the AI should ask you first |
 | `lab.sh stop` | Deletes the copy |
 
-The only file it adds to your project is `LEARNED.md`, if you say yes.
+The only files it adds to your project are `LEARNED.md` and `PROJECT-MAP.md`, and only if you say yes.
 
-**It isn't a locked box.** Commands in the copy still run as you, so they could read your other files or reach a database running on your own computer. Read the commands before you say yes. [SECURITY.md](SECURITY.md) lists what is and isn't protected.
+**It isn't a locked box.** Commands in the copy still run as you, so they could read your other files or reach a database on your own computer. Read the commands before you say yes. [What is and isn't protected](SECURITY.md)
 
-## If something goes wrong
-
-| Message | What to do |
-|---|---|
-| "this project does not use git yet" | The AI can still teach you by reading the code. To see parts removed, set up git yourself. List files like `.env` in `.gitignore` before your first commit. |
-| "cannot block the internet on this computer" | Nothing was run, and the AI teaches by reading instead. On Linux, installing `bubblewrap` often fixes this. |
-| The untouched copy fails | A package, setting or key may be missing. Pick a smaller part that doesn't need it. |
-| A `what-i-built` folder is left in `/var/tmp` or your temporary folder | A lesson stopped early. Run `sh lab.sh stop <folder>`. |
-
-Still stuck? [Open an issue](https://github.com/iaintsurya/what-i-built/issues).
-
-## Limits
+## Good to know
 
 - Your project's files need to be tracked by git. Projects with submodules aren't supported.
-- Windows can't block the internet for a lesson yet, so the AI teaches by reading the code there. WSL may work, but it hasn't been tested.
+- On Windows, the AI teaches by reading your code and doesn't remove parts.
 - Parts that only work with a live service are harder to show, because the copy can't reach it.
 - The AI can still explain something wrongly. The output it shows you is the part to trust.
-- Nobody has yet measured whether removing a part teaches better than just having it explained.
-
-## Why it works this way
-
-- **Guessing first:** in a [physics class study](https://materials.physics.swarthmore.edu/wp-content/uploads/2012/07/BCCEAug06final.pdf), 30% of students explained a demonstration correctly after predicting it, against 24% who only watched.
-- **Explaining it yourself:** in an [early study of 78 beginners](https://arxiv.org/html/2602.20206), 62% could later repair code without AI if they'd had to explain what the AI wrote. With unrestricted AI, 23% could.
-- **Seeing it work first:** in a [maths study](https://eric.ed.gov/?id=EJ780439), people with weak basics learned better from correct examples than from a mix with wrong ones. So each lesson starts with the working version and removes only one thing.
 
 ## Similar projects
 
-The idea of guessing, breaking and explaining isn't new, and these are worth a look:
+Guessing, breaking and explaining isn't a new idea. If this one doesn't suit you, try one of these:
 
-- [codebase-mentor](https://github.com/jikkujoyce/agent-skills/blob/HEAD/skills/codebase-mentor/SKILL.md) includes a similar step in a longer tour of a codebase.
-- [grokcheck](https://github.com/Tsadoq/grokcheck) changes single lines and asks which tests will fail.
+- [codebase-mentor](https://github.com/jikkujoyce/agent-skills/blob/HEAD/skills/codebase-mentor/SKILL.md) gives a longer tour of a codebase, with a similar step in it.
+- [grokcheck](https://github.com/Tsadoq/grokcheck) builds interactive lessons in your browser about a change or an area of code.
 - [learning-opportunities](https://github.com/DrCatHicks/learning-opportunities) offers short exercises while you code with AI.
 - [codebase-to-course](https://github.com/zarazhangrui/codebase-to-course) turns a codebase into a course.
 - [LearnHarness](https://github.com/amosblomqvist/learnharness) teaches any difficult topic step by step.
 
 What I Built is for beginners, and removing real parts of your own project is the whole lesson.
 
-## Contributing
+## Help out
 
-The lesson is in [`SKILL.md`](skills/what-i-built/SKILL.md), and the copy is made by [`lab.sh`](skills/what-i-built/scripts/lab.sh). Test both with:
+Take a lesson on your own project and [tell us where it confused you](https://github.com/iaintsurya/what-i-built/issues/new?template=lesson.yml). You don't need to write any code. To change something, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
-```bash
-sh tests/test_lab.sh                                                 # the copy is safe
-claude plugin eval . --scaffold --allow-tools Bash Edit Write  # the AI teaches properly
-```
-
-The second command uses your own Claude plan.
-
-The most useful report is a lesson that confused you: open an issue with what you expected and what the AI said.
-
-## License
-
-[MIT](LICENSE)
+[MIT license](LICENSE)

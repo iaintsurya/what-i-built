@@ -6,10 +6,12 @@ Please [report it privately](https://github.com/iaintsurya/what-i-built/security
 
 Reports that matter most:
 
-- a lesson changes a file in the real project, other than `LEARNED.md`
+- a lesson changes a file in the real project, other than `LEARNED.md` and `PROJECT-MAP.md`
 - `lab.sh stop` deletes something `lab.sh start` didn't create
 - `lab.sh run` reaches the internet
 - a key or login from the terminal reaches a command in the copy
+
+Fixes go into the latest version only, so update before you report.
 
 ## What is protected
 

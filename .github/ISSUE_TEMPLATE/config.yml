@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question
+    url: https://github.com/iaintsurya/what-i-built/discussions
+    about: Ask anything. Beginner questions are welcome.
+  - name: Security problem
+    url: https://github.com/iaintsurya/what-i-built/security/advisories/new
+    about: Don't post it in public. Report it privately here.

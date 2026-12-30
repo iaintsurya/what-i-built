@@ -1,0 +1,33 @@
+name: How was your lesson?
+description: Tell us what clicked and what confused you. No coding needed.
+labels: [lesson]
+body:
+  - type: markdown
+    attributes:
+      value: "**This is public.** Leave out passwords, keys, names and private code."
+  - type: input
+    id: project
+    attributes:
+      label: What is your project, and which part did you learn?
+      placeholder: A food ordering app. I learned the pickup slot check.
+    validations:
+      required: true
+  - type: textarea
+    id: confused
+    attributes:
+      label: Where were you confused or bored?
+      description: Paste what the AI said, if you can.
+    validations:
+      required: true
+  - type: dropdown
+    id: explain
+    attributes:
+      label: Can you explain that part now, without looking?
+      options: ["Yes", "Almost", "No", "I haven't tried"]
+    validations:
+      required: true
+  - type: input
+    id: tool
+    attributes:
+      label: Which AI tool did you use?
+      placeholder: Claude Code

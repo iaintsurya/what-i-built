@@ -1,6 +1,6 @@
 ---
 name: what-i-built
-description: Teaches people the project they already built, often with AI, one part at a time. The learner guesses what happens without a part, the part is removed in a safe copy, and they see the real result and explain it back. Use when someone wants to understand or learn their own project or code, says they can't explain what AI built for them, asks what a part does or why it is there, or is preparing to talk about a project in an interview. Not for fixing bugs or writing documentation.
+description: Teaches people the project they already built, often with AI, one part at a time. The learner guesses what happens without a part, the part is removed in a safe copy, and they see the real result and explain it back. Use when someone wants to understand or learn their own project or code, says they can't explain what AI built for them, or asks to be taught a part of it or why that part is there. For an overview of everything use what-i-built-map, and for a practice interview use what-i-built-interview. Not for fixing bugs or writing documentation.
 license: MIT
 compatibility: Needs git and a POSIX shell (on Windows, Git Bash or WSL).
 ---
@@ -121,11 +121,12 @@ Offer to add this to `LEARNED.md` in the project's main folder:
 - Ask me next time: ...
 ```
 
-"In my words" is exactly what they said, even if it is imperfect. Put your correction under "Still to add", or leave that line out if nothing is missing. Don't commit the file. Then offer another part, or stop here.
+"In my words" is exactly what they said, even if it is imperfect. Put your correction under "Still to add", or leave that line out if nothing is missing. Don't commit the file. Then offer another part, a practice interview, or to stop here.
 
 ## If they want something else
 
 - "Just tell me": explain the part directly, then offer to show it.
-- "Explain everything": give the map, then go one part at a time.
+- "Explain everything": use the `what-i-built-map` skill if you have it. Otherwise give the map, then go one part at a time.
+- "Test me" or "mock interview": use the `what-i-built-interview` skill if you have it.
 - They ask a question in the middle: answer it, unless it is the thing they are about to guess. Then say you'll answer right after the guess.
 - The lesson stops early: delete the copy.
