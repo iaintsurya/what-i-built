@@ -1,0 +1,7 @@
+{
+  "name": "what-i-built",
+  "version": "0.1.0",
+  "description": "Understand the project AI made for you, one part at a time.",
+  "author": { "name": "Surya" },
+  "license": "MIT"
+}

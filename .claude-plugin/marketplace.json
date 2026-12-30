@@ -1,0 +1,12 @@
+{
+  "name": "what-i-built",
+  "description": "Understand the project AI made for you, one part at a time.",
+  "owner": { "name": "Surya" },
+  "plugins": [
+    {
+      "name": "what-i-built",
+      "source": "./",
+      "description": "Remove one part. See what breaks. Know why it's there."
+    }
+  ]
+}

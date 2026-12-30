@@ -1,0 +1,74 @@
+#!/bin/sh
+# Checks that a lesson can never touch the learner's own project. Run: sh tests/test_lab.sh
+set -eu
+LAB_SH=$(cd "$(dirname "$0")/.." && pwd)/skills/what-i-built/scripts/lab.sh
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export TMPDIR="$work/tmp"
+mkdir "$TMPDIR"
+
+ok() { echo "ok - $1"; }
+bad() { echo "FAILED - $1" >&2; exit 1; }
+check() { name=$1; shift; if "$@"; then ok "$name"; else bad "$name"; fi; }
+refuses() { name=$1; shift; if "$@" >/dev/null 2>&1; then bad "$name"; else ok "$name"; fi; }
+commit() { git -C "$1" add -A -f; git -C "$1" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m x; }
+# Every file, .git included, with its contents
+snapshot() { (cd "$1" && find . -type f -exec cksum {} + | sort); }
+
+app="$work/my app 100%"
+git init -q "$app"
+echo one >"$app/a.txt"
+echo SECRET=1 >"$app/.env"
+echo SECRET= >"$app/.env.example"
+printf '#!/bin/sh\ntouch "%s/hook-ran"\n' "$work" >"$app/.git/hooks/post-checkout"
+chmod +x "$app/.git/hooks/post-checkout"
+commit "$app"
+echo two >>"$app/a.txt"
+echo new >"$app/untracked.txt"
+before=$(snapshot "$app")
+
+out=$(sh "$LAB_SH" start "$app")
+lab=$(echo "$out" | sed -n 's/^Lab: //p')
+copy="$lab/project"
+
+check "uncommitted edits are in the copy" grep -q two "$copy/a.txt"
+check ".env is left out" test ! -e "$copy/.env"
+check ".env.example is kept" test -e "$copy/.env.example"
+check "untracked files are left out" test ! -e "$copy/untracked.txt"
+check "untracked files are listed" sh -c 'echo "$1" | grep -q untracked.txt' _ "$out"
+check "the copy has no remote" test -z "$(git -C "$copy" remote)"
+check "the copy starts clean" test -z "$(git -C "$copy" status --porcelain)"
+check "the project's hooks do not run" test ! -e "$work/hook-ran"
+
+seen=$(MY_API_KEY=hunter2 sh "$LAB_SH" run "$lab" env)
+check "shell keys are not passed on" sh -c '! echo "$1" | grep -q hunter2' _ "$seen"
+check "the real home folder is not used" sh -c 'echo "$1" | grep -qx "HOME=$2/home"' _ "$seen" "$lab"
+check "commands run inside the copy" test "$(sh "$LAB_SH" run "$lab" pwd -P)" = "$copy"
+code=0; sh "$LAB_SH" run "$lab" sh -c 'exit 7' || code=$?
+check "a failing command keeps its exit code" test "$code" = 7
+
+echo broken >"$copy/a.txt"
+commit "$copy"
+check "breaking the copy leaves the project and its .git unchanged" test "$before" = "$(snapshot "$app")"
+
+refuses "stop refuses the real project" sh "$LAB_SH" stop "$app"
+refuses "stop refuses an empty path" sh "$LAB_SH" stop ""
+mkdir "$work/fake"; cp "$lab/.what-i-built-lab" "$work/fake/"
+refuses "stop refuses a folder with a copied marker" sh "$LAB_SH" stop "$work/fake"
+ln -s "$lab" "$work/link"
+refuses "stop refuses a link" sh "$LAB_SH" stop "$work/link"
+mkdir "$lab/home/ro"; touch "$lab/home/ro/f"; chmod a-w "$lab/home/ro"
+sh "$LAB_SH" stop "$lab" >/dev/null
+check "stop deletes the copy" test ! -e "$lab"
+check "the project is still unchanged" test "$before" = "$(snapshot "$app")"
+
+mkdir "$work/plain"
+refuses "a folder without git is refused" sh "$LAB_SH" start "$work/plain"
+git init -q "$work/empty"
+refuses "a project without commits is refused" sh "$LAB_SH" start "$work/empty"
+git init -q "$work/sub"
+git -C "$work/sub" update-index --add --cacheinfo "160000,$(git -C "$app" rev-parse HEAD),lib"
+git -C "$work/sub" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m x
+refuses "submodules are refused" sh "$LAB_SH" start "$work/sub"
+check "refused starts leave nothing behind" test -z "$(ls -A "$TMPDIR")"
+echo "All checks passed."
