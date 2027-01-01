@@ -109,7 +109,7 @@ In the second row, the plain AI ran the app in the real project folder, but it d
 
 These tests check how the AI behaves, **not how much people learn**. We wrote them ourselves, the project is tiny, and 5 runs is a small number. We ran them on 30 December 2026 with Claude Code 2.1.358. You can read the [tests](evals) and [run them yourself](CONTRIBUTING.md#change-something).
 
-A separate set of 35 safety checks runs on Linux and macOS [after every change](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml). They check that your project stays unchanged, the internet is blocked and your keys aren't passed on.
+A separate set of 42 safety checks runs on Linux and macOS [after every change](https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml). They check that your project stays unchanged, the internet is blocked and your keys aren't passed on.
 
 ## Is it safe?
 

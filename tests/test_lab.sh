@@ -30,6 +30,12 @@ ln -s "$app/a.txt" "$app/absolute-link"
 ln -s "../../../my app 100%/a.txt" "$app/sub/climbing-link"
 ln -s ../a.txt "$app/sub/good-link"
 ln -s .. "$app/sub/up"
+# Looks like it points to deep/home, but going through "top" climbs out of the copy.
+mkdir -p "$app/deep/er" "$app/deep/home" "$app/shallow"
+echo decoy >"$app/deep/home/x"
+echo x >"$app/shallow/x"
+ln -s ../../shallow "$app/deep/er/top"
+ln -s top/../../home/x "$app/deep/er/sneaky-link"
 echo gone >"$app/deleted.txt"
 commit "$app"
 rm "$app/deleted.txt"
@@ -52,6 +58,7 @@ check "staged files are in the copy" grep -q staged "$copy/staged.txt"
 check "deleted files stay deleted" test ! -e "$copy/deleted.txt"
 check "old commits are not in the copy" test "$(git -C "$copy" rev-list --all --count)" = 1
 check "links back to the project are removed" sh -c '! [ -L "$1/absolute-link" ] && ! [ -L "$1/sub/climbing-link" ]' _ "$copy"
+check "links that climb out through another link are removed" test ! -L "$copy/deep/er/sneaky-link"
 check "links inside the project still work" grep -q one "$copy/sub/good-link"
 check "the copy has no remote" test -z "$(git -C "$copy" remote)"
 check "the copy starts clean" test -z "$(git -C "$copy" status --porcelain)"
@@ -96,6 +103,33 @@ mkdir "$lab/home/ro"; touch "$lab/home/ro/f"; chmod a-w "$lab/home/ro"
 sh "$LAB_SH" stop "$lab" >/dev/null
 check "stop deletes the copy" test ! -e "$lab"
 check "the project is still unchanged" test "$before" = "$(snapshot "$app")"
+
+# Git sets these when it runs a hook or an alias.
+lab=$(GIT_DIR="$app/.git" GIT_INDEX_FILE="$app/.git/index" sh "$LAB_SH" start "$app" | sed -n 's/^Lab: //p')
+check "starting from a git hook leaves the project unchanged" test "$before" = "$(snapshot "$app")"
+sh "$LAB_SH" stop "$lab" >/dev/null
+
+edits="$work/edits"
+git init -q "$edits"
+git -C "$edits" config core.autocrlf true
+printf 'one\r\n' >"$edits/windows.txt"
+printf 'old\r\n' >"$edits/gone.txt"
+commit "$edits"
+printf 'two\r\n' >>"$edits/windows.txt"
+rm "$edits/gone.txt"
+mkdir "$edits/new folder"
+echo new >"$edits/new folder/new file.txt"
+ln -s windows.txt "$edits/new-link"
+git -C "$edits" add -N . 2>/dev/null
+before=$(snapshot "$edits")
+printf '[core]\n\tautocrlf = true\n\tsafecrlf = true\n' >"$work/gitconfig"
+lab=$(GIT_CONFIG_GLOBAL="$work/gitconfig" sh "$LAB_SH" start "$edits" | sed -n 's/^Lab: //p') || true
+check "edits to files with Windows line endings are in the copy" cmp "$edits/windows.txt" "$lab/project/windows.txt"
+check "files added with git add -N are in the copy" cmp "$edits/new folder/new file.txt" "$lab/project/new folder/new file.txt"
+check "links added with git add -N are in the copy" test "$(readlink "$lab/project/new-link")" = windows.txt
+check "deleted files stay deleted next to new ones" test ! -e "$lab/project/gone.txt"
+check "copying edits leaves the project unchanged" test "$before" = "$(snapshot "$edits")"
+sh "$LAB_SH" stop "$lab" >/dev/null
 
 mkdir "$work/plain"
 refuses "a folder without git is refused" sh "$LAB_SH" start "$work/plain"
