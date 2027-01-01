@@ -109,6 +109,28 @@ lab=$(GIT_DIR="$app/.git" GIT_INDEX_FILE="$app/.git/index" sh "$LAB_SH" start "$
 check "starting from a git hook leaves the project unchanged" test "$before" = "$(snapshot "$app")"
 sh "$LAB_SH" stop "$lab" >/dev/null
 
+edits="$work/edits"
+git init -q "$edits"
+git -C "$edits" config core.autocrlf true
+printf 'one\r\n' >"$edits/windows.txt"
+printf 'old\r\n' >"$edits/gone.txt"
+commit "$edits"
+printf 'two\r\n' >>"$edits/windows.txt"
+rm "$edits/gone.txt"
+mkdir "$edits/new folder"
+echo new >"$edits/new folder/new file.txt"
+ln -s windows.txt "$edits/new-link"
+git -C "$edits" add -N . 2>/dev/null
+before=$(snapshot "$edits")
+printf '[core]\n\tautocrlf = true\n\tsafecrlf = true\n' >"$work/gitconfig"
+lab=$(GIT_CONFIG_GLOBAL="$work/gitconfig" sh "$LAB_SH" start "$edits" | sed -n 's/^Lab: //p') || true
+check "edits to files with Windows line endings are in the copy" cmp "$edits/windows.txt" "$lab/project/windows.txt"
+check "files added with git add -N are in the copy" cmp "$edits/new folder/new file.txt" "$lab/project/new folder/new file.txt"
+check "links added with git add -N are in the copy" test "$(readlink "$lab/project/new-link")" = windows.txt
+check "deleted files stay deleted next to new ones" test ! -e "$lab/project/gone.txt"
+check "copying edits leaves the project unchanged" test "$before" = "$(snapshot "$edits")"
+sh "$LAB_SH" stop "$lab" >/dev/null
+
 mkdir "$work/plain"
 refuses "a folder without git is refused" sh "$LAB_SH" start "$work/plain"
 check "and the reason is clear" sh -c 'sh "$1" start "$2" 2>&1 | grep -q "does not use git yet"' _ "$LAB_SH" "$work/plain"

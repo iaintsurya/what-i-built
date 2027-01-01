@@ -27,7 +27,8 @@ lab_path() {
 
 # Git without hooks or large-file downloads, and without refreshing files inside the original .git.
 quiet_git() {
-  GIT_OPTIONAL_LOCKS=0 GIT_LFS_SKIP_SMUDGE=1 git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"
+  GIT_OPTIONAL_LOCKS=0 GIT_LFS_SKIP_SMUDGE=1 git -c core.hooksPath=/dev/null -c core.fsmonitor=false \
+    -c core.splitIndex=false -c core.safecrlf=false "$@"
 }
 
 # A link that leads out of the copy could let a lesson change the original project.
@@ -71,17 +72,33 @@ start() {
   copy=$lab/project
   mkdir "$lab/home" "$lab/tmp" "$copy"
 
+  # Files with edits that are not saved in git yet. "edited" leaves out the deleted ones.
+  quiet_git -C "$top" diff --name-only --no-renames -z >"$lab/changed"
+  quiet_git -C "$top" diff --name-only --no-renames --diff-filter=d -z >"$lab/edited"
+
   # Copy the files only. Old commits can hold passwords that were deleted later.
-  quiet_git -C "$top" checkout-index -a --prefix="$copy/"
+  (
+    cd "$top"
+    cp "$(git rev-parse --git-path index)" "$lab/index"
+    export GIT_INDEX_FILE="$lab/index"
+    quiet_git update-index -z --force-remove --stdin <"$lab/changed"
+    quiet_git checkout-index -a --prefix="$copy/"
+  )
   quiet_git -C "$copy" init -q --template=
 
-  # Bring over edits that are not saved in git yet, so the copy matches what the learner sees.
-  quiet_git -C "$top" -c diff.noprefix=false -c diff.mnemonicPrefix=false \
-    diff --binary --no-ext-diff --no-textconv --no-color >"$lab/edits.patch"
-  if [ -s "$lab/edits.patch" ]; then
-    quiet_git -C "$copy" apply --whitespace=nowarn "$lab/edits.patch"
-  fi
-  rm "$lab/edits.patch"
+  # Copy edited files as they are, so the copy matches what the learner sees.
+  # A patch would fail on Windows line endings and on files added with "git add -N".
+  (
+    cd "$top"
+    xargs -0 sh -ec '
+      copy=$1; shift
+      for file; do
+        new=$copy/$file
+        [ -d "${new%/*}" ] || mkdir -p "${new%/*}"
+        if [ -L "./$file" ]; then cp -RP "./$file" "$new"; else cp "./$file" "$new"; fi
+      done' _ "$copy" <"$lab/edited"
+  )
+  rm "$lab/changed" "$lab/edited" "$lab/index"
 
   find "$copy" -path "$copy/.git" -prune -o \
     \( -name '.env' -o -name '.env.*' -o -name '.envrc' -o -name '.dev.vars' -o -name '.netrc' -o -name '.pgpass' \) \
