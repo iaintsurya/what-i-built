@@ -97,6 +97,11 @@ sh "$LAB_SH" stop "$lab" >/dev/null
 check "stop deletes the copy" test ! -e "$lab"
 check "the project is still unchanged" test "$before" = "$(snapshot "$app")"
 
+# Git sets these when it runs a hook or an alias.
+lab=$(GIT_DIR="$app/.git" GIT_INDEX_FILE="$app/.git/index" sh "$LAB_SH" start "$app" | sed -n 's/^Lab: //p')
+check "starting from a git hook leaves the project unchanged" test "$before" = "$(snapshot "$app")"
+sh "$LAB_SH" stop "$lab" >/dev/null
+
 mkdir "$work/plain"
 refuses "a folder without git is refused" sh "$LAB_SH" start "$work/plain"
 check "and the reason is clear" sh -c 'sh "$1" start "$2" 2>&1 | grep -q "does not use git yet"' _ "$LAB_SH" "$work/plain"

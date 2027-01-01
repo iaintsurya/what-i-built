@@ -49,6 +49,8 @@ remove_outside_links() {
 
 start() {
   command -v git >/dev/null || fail "git is not installed"
+  # Git hooks and aliases set GIT_DIR, which would send the commit below to the original project.
+  for name in $(git rev-parse --local-env-vars); do unset "$name"; done
   top=$(LC_ALL=C git -C "$1" rev-parse --show-toplevel 2>&1) || case "$top" in
     *"not a git repository"*) fail "this project does not use git yet, so there is no safe way to copy it" ;;
     *) fail "git could not open this project: $top" ;;
