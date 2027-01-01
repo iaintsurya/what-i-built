@@ -38,7 +38,7 @@ remove_outside_links() {
       target=$(readlink "$link")
       case "$target" in
         /*) inside= ;;
-        *) inside=$(cd "$(dirname "$link")" && cd "$(dirname "$target")" 2>/dev/null && pwd -P) || inside= ;;
+        *) inside=$(cd "$(dirname "$link")" && cd -P "$(dirname "$target")" 2>/dev/null && pwd -P) || inside= ;;
       esac
       case "$inside/" in
         "$root"/*) [ "${target##*/}" != ".." ] || rm -f "$link" ;;
