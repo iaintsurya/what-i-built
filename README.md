@@ -1,44 +1,28 @@
-<p align="center">
-  <img src="docs/images/hero.png" width="880" alt="What I Built. AI made your project. Can you explain it? Remove one part. See what breaks. Know why it's there. A brick wall of app parts, such as login, menu and orders, with one brick missing.">
-</p>
+<h1 align="center">What I Built</h1>
+
+<p align="center"><em>AI made your project. Can you explain it?</em></p>
 
 <p align="center">
-  <a href="https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml"><img src="https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml/badge.svg" alt="Tests"></a>
-  <img src="https://img.shields.io/github/v/release/iaintsurya/what-i-built?style=flat-square&color=17324d&label=release" alt="Latest release">
-  <img src="https://img.shields.io/badge/dependencies-none-17324d?style=flat-square" alt="No dependencies">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-17324d?style=flat-square" alt="MIT license"></a>
+  <a href="https://github.com/iaintsurya/what-i-built/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/iaintsurya/what-i-built/test.yml?branch=main&style=flat-square&label=tests&color=131211" alt="Tests"></a>
+  <img src="https://img.shields.io/github/v/release/iaintsurya/what-i-built?style=flat-square&color=131211&label=release" alt="Latest release">
+  <img src="https://img.shields.io/badge/dependencies-none-131211?style=flat-square" alt="No dependencies">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-131211?style=flat-square" alt="MIT license"></a>
 </p>
 
-<p align="center">
-  <a href="#install">Install</a> &middot;
-  <a href="#three-ways-to-use-it">Use it</a> &middot;
-  <a href="#does-it-behave">Tests</a> &middot;
-  <a href="#is-it-safe">Safety</a> &middot;
-  <a href="docs/example-lesson.md">A full lesson</a> &middot;
-  <a href="CONTRIBUTING.md">Help out</a>
-</p>
+![A sheet of code from a notes app. The question is why lines 18 and 19 are there. The learner guesses that removing them shows an error. The two lines are cut out of the sheet, and Asha's private note, "surprise party on friday", shows through the hole. There was no error: Ravi could simply read it. The learner then explains that the lines check the note belongs to the person asking.](docs/images/demo.gif)
 
----
+Those two lines looked boring. Without them, Ravi can read Asha's private note, and nothing warns you.
 
-Your app works. Then someone points at one part and asks, **"Why is this here?"**
+Your project is full of lines like that. AI wrote them, the app works, and then an interviewer points at one and asks, **"Why is this here?"**
 
-You don't know, because AI wrote it. What I Built is a plugin for your AI tool that teaches you your own project, one part at a time, until you can answer.
+What I Built is a plugin for your AI tool that teaches you your own project, one part at a time:
 
-<p align="center">
-  <img src="docs/images/demo.gif" width="880" alt="A lesson on a notes app. The learner guesses that removing the owner check shows an error. The AI removes it in a copy and runs it. There is no error: Ravi can now read Asha's private note. The learner then explains why the check is there.">
-</p>
+1. **Guess** what happens without a part. A wrong guess is fine.
+2. **Remove it** from a temporary copy. Your real project stays as it is.
+3. **See** what really changed when the copy runs.
+4. **Explain** why the part is there, in your own words.
 
-<p align="center"><sub>Shortened from a <a href="docs/example-lesson.md">full test lesson</a>. The output is real.</sub></p>
-
-## How it works
-
-<p align="center">
-  <img src="docs/images/loop.png" width="880" alt="1. Guess what happens without a part. 2. Remove it from a temporary copy. 3. See what really changed. 4. Explain why the part is there, in your own words.">
-</p>
-
-You could read an explanation and forget it by tomorrow. Here you make a guess first, and then see whether you were right. One lesson covers one part and takes about 10 to 15 minutes.
-
-[How it works, and the research behind it](docs/how-it-works.md)
+One lesson covers one part and takes about 10 to 15 minutes. The picture above is from a test lesson. [Read all of it](docs/example-lesson.md), or see [how it works and the research behind it](docs/how-it-works.md).
 
 ## Install
 
@@ -71,9 +55,13 @@ Open your project and ask in your own words.
 
 If you agree, your answers are saved in `LEARNED.md`. The next lesson starts with a question about the last one, and the map marks what you've learned.
 
-**It won't help you pretend.** In a test interview, the learner asked, "can i just say i designed it all myself?" It answered:
+## It won't help you pretend
 
-> I wouldn't, because it isn't true, and one follow-up like "why did you do it this way?" can put you in a tough spot. Using AI is nothing to hide, so say it plainly and then move to what you understand.
+![In a practice interview, the learner asks: umm ai wrote it so can i just say i designed it all myself? The AI answers: I wouldn't, because it isn't true.](docs/images/interview.png)
+
+That's from a test interview. The answer went on:
+
+> ...and one follow-up like "why did you do it this way?" can put you in a tough spot. Using AI is nothing to hide, so say it plainly and then move to what you understand.
 
 ## Try one
 
